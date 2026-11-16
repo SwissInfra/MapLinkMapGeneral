@@ -356,7 +356,7 @@
                                         const content = `<div style="padding:8px; color:black; font-family:Arial,sans-serif; font-size:13px;">
                                             <b>Outdooranlass</b><br>
                                             von <b>${formatAreaDate(req.startInstallation)}</b><br>
-                                            bis <b>${formatAreaDate(req.endInstallation)}</b>
+                                            bis <b>${formatAreaDate(req.endDismantling)}</b>
                                         </div>`;
                                         infoWindow.setContent(content);
                                         infoWindow.setPosition(e.latLng);
@@ -518,7 +518,7 @@
                         <strong style="font-size:14px;">${project.description || 'Keine Beschreibung'}</strong><br>
                         <b>Status:</b> ${project.status || 'Unbekannt'}<br>
                         <b>Start:</b> ${formatDate(project.startInstallation)}<br>
-                        <b>Ende:</b> ${formatDate(project.endInstallation)}<br><br>
+                        <b>Ende:</b> ${formatDate(project.endDismantling)}<br><br>
                         <button style="cursor:pointer; background:#3498db; color:white; border:none; padding:5px 10px; border-radius:3px;" onclick="window.parent.postMessage({action:'navigate', id:'${project._id}'}, '*')">Details anzeigen</button>${duplicateButton}
                     </div>`;
                     infoWindow.setContent(content);
