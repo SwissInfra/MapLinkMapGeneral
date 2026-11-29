@@ -512,15 +512,18 @@
                     const duplicateButton = project.canDuplicate
                         ? `<button style="cursor:pointer; font:inherit; background:#ffffff; color:#3498db; border:1px solid #3498db; padding:5px 10px; border-radius:3px; margin-left:6px;" title="Gesuch duplizieren" onclick="window.parent.postMessage({action:'duplicate', id:'${project._id}'}, '*')">⧉ Duplizieren</button>`
                         : '';
-                    // Einheitlich Arial 13px (wie die übrigen Infofenster) - nur die
-                    // Bezeichnung des Gesuchs ist fett hervorgehoben.
-                    const content = `<div style="padding:10px; color:black; font-family:Arial,sans-serif; font-size:13px;">
+                    // Einheitlich Arial 13px (wie die übrigen Infofenster) - NUR die
+                    // Bezeichnung des Gesuchs ist fett. Die Beschriftungen
+                    // (Gesuchsart/Status/Start/Ende) bewusst normal, sonst hebt sich
+                    // die Bezeichnung optisch nicht ab. font-weight explizit setzen,
+                    // da Google Maps im Infofenster eigene Schrift-Styles mitbringt.
+                    const content = `<div style="padding:10px; color:black; font-family:Arial,sans-serif; font-size:13px; font-weight:normal;">
                         ${project.eventNumber || ''}<br>
-                        <b>Gesuchsart:</b> ${requestTypeName}<br>
-                        <b>${project.description || 'Keine Beschreibung'}</b><br>
-                        <b>Status:</b> ${project.status || 'Unbekannt'}<br>
-                        <b>Start:</b> ${formatDate(project.startInstallation)}<br>
-                        <b>Ende:</b> ${formatDate(project.endDismantling)}<br><br>
+                        Gesuchsart: ${requestTypeName}<br>
+                        <span style="font-weight:bold;">${project.description || 'Keine Beschreibung'}</span><br>
+                        Status: ${project.status || 'Unbekannt'}<br>
+                        Start: ${formatDate(project.startInstallation)}<br>
+                        Ende: ${formatDate(project.endDismantling)}<br><br>
                         <button style="cursor:pointer; font:inherit; background:#3498db; color:white; border:none; padding:5px 10px; border-radius:3px;" onclick="window.parent.postMessage({action:'navigate', id:'${project._id}'}, '*')">Details anzeigen</button>${duplicateButton}
                     </div>`;
                     infoWindow.setContent(content);
