@@ -133,13 +133,34 @@
         window.parent.postMessage({ action: "ready" }, "*");
     }
 
-    // --- NEU / ERWEITERT: Wartet auf Tiles & triggert automatischen Snapshot ---
+    // Snapshot fürs PDF (mapCaptured). Früher fix 1,5 s nach drawPolylines - auf den
+    // Detailseiten kam danach aber noch setCenter/zoom (im selben actions-Batch), die
+    // Kacheln wurden neu geladen, und html2canvas erfasste nur den leeren, grauen
+    // Kartenhintergrund (#e5e3df) ohne Kacheln und Polygone.
+    // Jetzt: warten, bis die Karte nach den Aktionen zur Ruhe kommt ('idle') und die
+    // sichtbaren Kacheln geladen sind ('tilesloaded'), dann kurz nachwarten. Da
+    // 'tilesloaded' ausbleibt, wenn keine neuen Kacheln nötig sind (bzw. bei WMS
+    // unzuverlässig ist), gibt es nach 'idle' und insgesamt je einen Fallback-Timer.
+    // captureToken sorgt dafür, dass bei mehreren drawPolylines kurz hintereinander
+    // nur der letzte Snapshot erzeugt wird.
+    let captureToken = 0;
     function triggerAutoCapture() {
-        // google.maps.event.addListenerOnce(map, 'tilesloaded', ...) ist oft unzuverlässig bei WMS-Layern.
-        // Ein sicherer Timeout von 1.5 Sekunden garantiert, dass alle Polygone und Vektorkacheln fertig gezeichnet sind.
-        setTimeout(() => {
+        const token = ++captureToken;
+        let done = false;
+        const run = () => {
+            if (done || token !== captureToken) return;
+            done = true;
             captureMapForPDF();
-        }, 1500);
+        };
+        // setTimeout 0: erst registrieren, nachdem die übrigen Aktionen des Batches
+        // (setCenter/zoom) ausgeführt sind, damit 'idle' sich auf die Endposition bezieht.
+        setTimeout(() => {
+            google.maps.event.addListenerOnce(map, 'idle', () => {
+                google.maps.event.addListenerOnce(map, 'tilesloaded', () => setTimeout(run, 700));
+                setTimeout(run, 3000);
+            });
+        }, 0);
+        setTimeout(run, 6000);
     }
 
     function captureMapForPDF() {
