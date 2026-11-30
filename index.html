@@ -168,7 +168,10 @@
         html2canvas(mapElement, {
             useCORS: true,      // Unbedingt notwendig, um Google Maps + geowms.bl.ch Kacheln zu erlauben
             allowTaint: false,  // Verhindert das "Verschmutzen" des Canvas durch CORS-Verstöße
-            logging: false
+            logging: false,
+            // Hinweis "Verwende Strg+Scrollen zum Zoomen der Karte" (Google-Overlay
+            // .gm-style-pbc) nicht mit ins PDF-Bild übernehmen.
+            ignoreElements: (el) => !!(el.classList && el.classList.contains('gm-style-pbc'))
         }).then(canvas => {
             const base64Image = canvas.toDataURL("image/png");
             // Über das Zwischen-Iframe an Wix Velo senden
